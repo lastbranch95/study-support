@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>学習支援アプリ</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <p class="eyebrow">Study Support</p>
+      <h1>学習支援アプリ</h1>
+    </div>
+    <button id="newCardBtn" class="primary">＋ 新規</button>
+  </header>
+
+  <main>
+    <section class="panel dashboard">
+      <div class="stat"><span id="totalCount">0</span><small>カード</small></div>
+      <div class="stat"><span id="weakCount">0</span><small>未理解/途中</small></div>
+      <div class="stat"><span id="masteredCount">0</span><small>説明可/定着</small></div>
+    </section>
+
+    <section class="toolbar">
+      <input id="searchInput" type="search" placeholder="検索：StringBuilder / 2章 / var / 問12" />
+      <select id="subjectFilter" aria-label="科目フィルター">
+        <option value="">全科目</option>
+      </select>
+      <select id="statusFilter" aria-label="理解状態フィルター">
+        <option value="">全状態</option>
+        <option>未理解</option>
+        <option>理解途中</option>
+        <option>説明できる</option>
+        <option>定着</option>
+      </select>
+    </section>
+
+    <section class="quick-actions">
+      <button data-status="未理解">未理解</button>
+      <button data-status="理解途中">理解途中</button>
+      <button data-status="説明できる">説明できる</button>
+      <button data-status="定着">定着</button>
+      <button id="reviewBtn">復習モード</button>
+      <button id="exportBtn">JSON出力</button>
+      <label class="import-label">JSON読込<input id="importInput" type="file" accept="application/json" /></label>
+    </section>
+
+    <section id="cardList" class="card-list"></section>
+  </main>
+
+  <dialog id="cardDialog">
+    <form id="cardForm" method="dialog">
+      <div class="dialog-head">
+        <h2 id="dialogTitle">カード登録</h2>
+        <button type="button" id="closeDialogBtn" class="ghost">閉じる</button>
+      </div>
+
+      <input type="hidden" id="cardId" />
+
+      <label>タイトル<input id="title" required placeholder="例：StringBuilder replace の範囲指定" /></label>
+      <div class="grid2">
+        <label>科目<input id="subject" placeholder="Java Silver" /></label>
+        <label>教材名<input id="material" placeholder="黒本 / 紫本 / 自作" /></label>
+        <label>章<input id="chapter" placeholder="3章" /></label>
+        <label>ページ<input id="page" placeholder="P85" /></label>
+        <label>問題番号<input id="questionNo" placeholder="問12" /></label>
+        <label>理解状態
+          <select id="status">
+            <option>未理解</option>
+            <option>理解途中</option>
+            <option>説明できる</option>
+            <option>定着</option>
+          </select>
+        </label>
+      </div>
+
+      <label>タグ<input id="tags" placeholder="StringBuilder, replace, API仕様" /></label>
+      <label>OCR本文<textarea id="ocrText" rows="4" placeholder="スクショを文字起こしした内容を貼る"></textarea></label>
+      <label>問題文<textarea id="questionText" rows="4"></textarea></label>
+
+      <fieldset>
+        <legend>選択肢と理由</legend>
+        <div id="choicesArea"></div>
+      </fieldset>
+
+      <div class="grid2">
+        <label>正解<input id="correctAnswer" placeholder="A / B,C など" /></label>
+        <label>自分の回答<input id="myAnswer" placeholder="D" /></label>
+      </div>
+
+      <label>ChatGPT解説<textarea id="chatgptNote" rows="5"></textarea></label>
+      <label>自分メモ・理解ポイント<textarea id="myNote" rows="5" placeholder="なぜそうなるか、自分の言葉で"></textarea></label>
+      <label>添付メモ<textarea id="attachments" rows="3" placeholder="画像ファイル名、保存先、スクショ番号など。GitHub Pages版では画像実体は保存しない"></textarea></label>
+
+      <div class="form-actions">
+        <button type="button" id="deleteBtn" class="danger">削除</button>
+        <button type="submit" class="primary">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="reviewDialog">
+    <div class="dialog-head">
+      <h2>復習モード</h2>
+      <button type="button" id="closeReviewBtn" class="ghost">閉じる</button>
+    </div>
+    <article id="reviewContent" class="review-content"></article>
+    <div class="review-actions">
+      <button data-review="未理解">未理解</button>
+      <button data-review="理解途中">理解途中</button>
+      <button data-review="説明できる">説明できる</button>
+      <button data-review="定着">定着</button>
+      <button id="nextReviewBtn" class="primary">次へ</button>
+    </div>
+  </dialog>
+
+  <template id="cardTemplate">
+    <article class="study-card">
+      <div class="card-top">
+        <div>
+          <p class="meta"></p>
+          <h3></h3>
+        </div>
+        <span class="badge"></span>
+      </div>
+      <p class="summary"></p>
+      <div class="tags"></div>
+      <div class="card-actions">
+        <button class="open">詳細/編集</button>
+        <button class="review-one">復習</button>
+      </div>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
